@@ -1,0 +1,10 @@
+{
+  "report_version": "report.v1",
+  "verifier": { "name": "record-verify", "version": "0.1.0" },
+  "subject": { "target": "mochionxyz-beep/mochion-site", "record": "data/public.json" },
+  "generated_at": "2026-01-01T00:00:00.000Z",
+  "verdict": "PASS",
+  "claims": { "append_only": "pass", "unbroken": "pass", "bounded": "pass", "witnessed": "pass" },
+  "stats": { "days_published": 58, "days_backfilled": 43, "days_witnessed": 15 },
+  "finding_counts": { "error": 0, "warn": 0, "note": 0, "unknown": 0 }
+}

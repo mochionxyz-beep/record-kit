@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>&lt;verified-tape&gt; demo</title>
+<style>
+  body { font-family: Georgia, serif; background: #fafafa; max-width: 900px; margin: 40px auto; padding: 0 16px; }
+  h1 { font-size: 1.3em; }
+  section { margin: 32px 0; border: 1px solid #ddd; }
+  h2 { font-size: .9em; text-transform: uppercase; letter-spacing: .05em; color: #666; padding: 8px 12px; margin: 0; background: #f0f0f0; }
+</style>
+</head>
+<body>
+<h1>&lt;verified-tape&gt; — component demo</h1>
+<p>Sample data is Mochion's own real, already-public, already-sanitized record (a static snapshot for this demo).</p>
+
+<section>
+  <h2>Default (light/paper theme), no verify-src — degrades to "published · self-reported"</h2>
+  <verified-tape src="sample-record.json" deep-link countdown></verified-tape>
+</section>
+
+<section>
+  <h2>With a fresh, all-pass verify.json — shows the audited status line</h2>
+  <verified-tape src="sample-record.json" verify-src="sample-verify-pass.json"></verified-tape>
+</section>
+
+<section>
+  <h2>With a stale/failed verify.json — must degrade, never show a false-positive badge</h2>
+  <verified-tape src="sample-record.json" verify-src="sample-verify-fail.json"></verified-tape>
+</section>
+
+<section>
+  <h2>no_data state</h2>
+  <verified-tape src="sample-no-data.json"></verified-tape>
+</section>
+
+<section>
+  <h2>Dark theme override (via CSS custom properties on the host)</h2>
+  <style>#dark { --rt-ink: #E9DFC9; --rt-paper: #181410; --rt-muted: #a49c88; --rt-rule: #3a332a; --rt-rule-base: #544a3c; --rt-band-bg: #0e0b09; }</style>
+  <verified-tape id="dark" src="sample-record.json"></verified-tape>
+</section>
+
+<script type="module" src="../verified-tape.js"></script>
+</body>
+</html>

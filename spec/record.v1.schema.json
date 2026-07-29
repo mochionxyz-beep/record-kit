@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://record-kit.dev/spec/record.v1.schema.json",
+  "title": "record.v1",
+  "description": "A daily, percent-indexed equity curve plus summary statistics. See CLAIMS.md and SPEC.md before treating a validating record as anything more than internally well-formed.",
+  "oneOf": [
+    { "$ref": "#/$defs/noData" },
+    { "$ref": "#/$defs/record" }
+  ],
+  "$defs": {
+    "noData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["spec", "generated_at", "status"],
+      "properties": {
+        "spec": { "const": "record.v1" },
+        "generated_at": { "type": "string", "format": "date-time" },
+        "status": { "const": "no_data" },
+        "note": { "type": "string", "maxLength": 500 }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["spec", "generated_at", "since", "as_of", "days_live", "basis", "summary", "equity_curve", "data_quality"],
+      "properties": {
+        "spec": { "const": "record.v1" },
+        "generated_at": { "type": "string", "format": "date-time" },
+        "since": { "$ref": "#/$defs/date" },
+        "as_of": { "$ref": "#/$defs/date" },
+        "days_live": { "type": "integer", "minimum": 1 },
+        "published_since": { "$ref": "#/$defs/date" },
+        "basis": { "$ref": "#/$defs/basis" },
+        "summary": { "$ref": "#/$defs/summary" },
+        "equity_curve": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/candle" }
+        },
+        "monthly_returns_pct": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/monthReturn" }
+        },
+        "data_quality": { "$ref": "#/$defs/dataQuality" },
+        "amendments_url": { "type": "string", "minLength": 1, "maxLength": 500 }
+      }
+    },
+    "basis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pnl", "scope", "returns"],
+      "properties": {
+        "pnl": { "type": "string", "maxLength": 300 },
+        "scope": { "type": "string", "maxLength": 100 },
+        "returns": { "type": "string", "maxLength": 100 },
+        "drawdown": { "enum": ["close", "high"] },
+        "day_return": { "enum": ["percent", "index_points"] },
+        "note": { "type": "string", "maxLength": 500 }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cumulative_return_pct", "max_drawdown_pct", "sharpe", "best_day_pct", "worst_day_pct"],
+      "properties": {
+        "cumulative_return_pct": { "type": ["number", "null"] },
+        "max_drawdown_pct": { "type": ["number", "null"], "maximum": 0 },
+        "sharpe": { "type": ["number", "null"] },
+        "best_day_pct": { "type": ["number", "null"] },
+        "worst_day_pct": { "type": ["number", "null"], "maximum": 0 }
+      }
+    },
+    "candle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "open", "high", "low", "close", "value"],
+      "properties": {
+        "date": { "$ref": "#/$defs/date" },
+        "open": { "type": "number", "exclusiveMinimum": 0 },
+        "high": { "type": "number", "exclusiveMinimum": 0 },
+        "low": { "type": "number", "exclusiveMinimum": 0 },
+        "close": { "type": "number", "exclusiveMinimum": 0 },
+        "value": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "monthReturn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["month", "return_pct"],
+      "properties": {
+        "month": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}$" },
+        "return_pct": { "type": ["number", "null"] }
+      }
+    },
+    "dataQuality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["realized_reconciles"],
+      "properties": {
+        "realized_reconciles": { "type": "boolean" }
+      }
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    }
+  }
+}

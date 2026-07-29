@@ -1,0 +1,45 @@
+{
+  "spec": "record.v1",
+  "description": "Conformance vectors for the append-check classifier (record-verify's C2). Each case gives two consecutive revisions (A = older, B = newer) as {date: close} maps plus optional summary keys, and the classification the checker must produce. These are hand-computed, minimal, and independent of any real record. The real 2026-07-16 Mochion transition is exercised separately as an integration fixture in record-verify's own test suite (fixtures/real-mochion-rebase/), not here — this file is for unit-testing the classifier's arithmetic in isolation.",
+  "cases": [
+    {
+      "name": "pure-append",
+      "A": { "2026-01-01": 100.0, "2026-01-02": 102.0 },
+      "B": { "2026-01-01": 100.0, "2026-01-02": 102.0, "2026-01-03": 101.5 },
+      "expected": { "classification": "APPEND", "severity": "none" }
+    },
+    {
+      "name": "rebase-constant-shift",
+      "A": { "2026-01-01": 100.0, "2026-01-02": 102.0, "2026-01-03": 101.0 },
+      "B": { "2026-01-01": 99.52, "2026-01-02": 101.52, "2026-01-03": 100.52 },
+      "expected": { "classification": "REBASE", "shift": -0.48, "severity": "warn_undeclared_error_if_return_changed", "returns_preserved": true }
+    },
+    {
+      "name": "trim-leading-days",
+      "A": { "2026-01-01": 100.0, "2026-01-02": 100.0, "2026-01-03": 102.0, "2026-01-04": 101.0 },
+      "B": { "2026-01-02": 100.0, "2026-01-03": 102.0, "2026-01-04": 101.0 },
+      "expected": { "classification": "TRIM", "trimmed": ["2026-01-01"], "severity": "warn_undeclared" }
+    },
+    {
+      "name": "return-edit-unforgivable",
+      "A": { "2026-01-01": 100.0, "2026-01-02": 102.0, "2026-01-03": 101.0 },
+      "B": { "2026-01-01": 100.0, "2026-01-02": 105.0, "2026-01-03": 101.0 },
+      "expected": { "classification": "RETURN-EDIT", "changed_dates": ["2026-01-02", "2026-01-03"], "severity": "error_always_even_if_declared" },
+      "note": "day 2's close moved from 102 to 105 without a constant shift or ratio applied to every day — this is a doctored value, not a re-indexing. Its delta AND the following day's delta both changed. This classification is error regardless of whether an amendments.json entry exists for it."
+    },
+    {
+      "name": "rescale-multiplicative",
+      "A": { "2026-01-01": 100.0, "2026-01-02": 110.0, "2026-01-03": 105.0 },
+      "B": { "2026-01-01": 90.0, "2026-01-02": 99.0, "2026-01-03": 94.5 },
+      "expected": { "classification": "RESCALE", "ratio": 0.9, "severity": "warn_undeclared", "returns_preserved": true }
+    },
+    {
+      "name": "schema-shrink",
+      "A": { "2026-01-01": 100.0, "2026-01-02": 102.0 },
+      "B": { "2026-01-01": 100.0, "2026-01-02": 102.0 },
+      "summaryA": { "cumulative_return_pct": 2.0, "max_drawdown_pct": 0, "sharpe": null, "best_day_pct": 2.0, "worst_day_pct": 0, "win_rate_pct": 100, "profit_factor": 2.1, "closed_trades": 4 },
+      "summaryB": { "cumulative_return_pct": 2.0, "max_drawdown_pct": 0, "sharpe": null, "best_day_pct": 2.0, "worst_day_pct": 0 },
+      "expected": { "classification": "SCHEMA-SHRINK", "keys_removed": ["win_rate_pct", "profit_factor", "closed_trades"], "severity": "note" }
+    }
+  ]
+}

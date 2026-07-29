@@ -1,0 +1,27 @@
+{
+  "name": "record-verify",
+  "version": "0.1.0",
+  "description": "Publish and verify an append-only, edge-preserving trading track record. Credible without being naked.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "bin": {
+    "record-verify": "./verify/bin/record-verify.mjs",
+    "record-publish": "./publish/bin/record-publish.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "dependencies": {},
+  "files": [
+    "src/",
+    "verify/",
+    "publish/",
+    "component/",
+    "spec/",
+    "SPEC.md",
+    "CLAIMS.md",
+    "THREAT-MODEL.md",
+    "LICENSE"
+  ]
+}

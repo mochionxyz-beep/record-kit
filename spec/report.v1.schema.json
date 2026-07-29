@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://record-kit.dev/spec/report.v1.schema.json",
+  "title": "report.v1 — record-verify's own output shape",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["report_version", "verifier", "subject", "generated_at", "verdict", "claims", "stats", "findings", "evidence", "checks_run", "checks_skipped"],
+  "properties": {
+    "report_version": { "const": "report.v1" },
+    "verifier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "const": "record-verify" },
+        "version": { "type": "string" }
+      }
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target", "record"],
+      "properties": {
+        "target": { "type": "string" },
+        "record": { "type": "string" },
+        "url": { "type": "string" },
+        "head": { "type": "string" }
+      }
+    },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "verdict": {
+      "enum": [
+        "PASS",
+        "PASS_WITH_FINDINGS",
+        "FAIL",
+        "INCONCLUSIVE"
+      ]
+    },
+    "verdict_text": { "type": "string" },
+    "claims": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["append_only", "unbroken", "bounded", "witnessed"],
+      "properties": {
+        "append_only": { "enum": ["pass", "fail", "unknown"] },
+        "unbroken": { "enum": ["pass", "fail", "unknown"] },
+        "bounded": { "enum": ["pass", "fail", "unknown"] },
+        "witnessed": { "enum": ["pass", "fail", "unknown"] }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["days_published", "days_backfilled", "days_witnessed", "revisions", "revisions_corroborated", "longest_publication_gap_h"],
+      "properties": {
+        "days_published": { "type": "integer" },
+        "days_backfilled": { "type": "integer" },
+        "days_witnessed": { "type": "integer" },
+        "revisions": { "type": "integer" },
+        "revisions_corroborated": { "type": "integer" },
+        "longest_publication_gap_h": { "type": ["number", "null"] }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "check", "severity", "message"],
+        "properties": {
+          "id": { "type": "string" },
+          "check": { "type": "string" },
+          "severity": { "enum": ["error", "warn", "note", "unknown"] },
+          "message": { "type": "string" },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["source", "strength"],
+              "properties": {
+                "source": { "type": "string" },
+                "strength": { "enum": ["self-asserted", "platform-observed", "third-party-archived"] },
+                "detail": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "strength", "coverage"],
+        "properties": {
+          "source": { "type": "string" },
+          "strength": { "enum": ["self-asserted", "platform-observed", "third-party-archived"] },
+          "coverage": { "type": "string" }
+        }
+      }
+    },
+    "checks_run": { "type": "array", "items": { "type": "string" } },
+    "checks_skipped": { "type": "array", "items": { "type": "string" } }
+  }
+}

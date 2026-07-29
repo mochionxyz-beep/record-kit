@@ -1,0 +1,14 @@
+{
+  "spec": "record.v1",
+  "flat_eps": 0.05,
+  "flat_eps_unit": "index_points",
+  "index_base": 100,
+  "outcome_basis": "close_vs_prev_close",
+  "drawdown_basis_default": "close",
+  "day_return_basis_default": "percent",
+  "amendment_types": ["backfill", "trim", "rebase", "rescale", "correction", "schema"],
+  "report_verdicts": ["PASS", "PASS_WITH_FINDINGS", "FAIL", "INCONCLUSIVE"],
+  "evidence_strengths": ["self-asserted", "platform-observed", "third-party-archived"],
+  "banned_words": ["verified", "audited", "certified", "guaranteed", "proof of funds", "proven", "trustless"],
+  "status_line_template": "{days} days unbroken · never rewritten · self-reported"
+}

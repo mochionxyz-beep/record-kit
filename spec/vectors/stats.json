@@ -1,0 +1,34 @@
+{
+  "spec": "record.v1",
+  "description": "Conformance vectors for derived statistics (SPEC.md §5). The 'divergence' case is illustrative of a real finding: a record indexing to 100 that computes best/worst day as an index-point delta rather than a percent return will pass its own internal consistency check right up until it doesn't — the two definitions agree near index 100 and diverge as the curve moves away from it. Values below are hand-computed and independently reproducible; they do not assert any real publisher's actual figures.",
+  "cases": [
+    {
+      "name": "basic-5-day",
+      "index_base": 100,
+      "closes": [100.0, 102.0, 101.0, 99.5, 103.0],
+      "expected": {
+        "cumulative_return_pct": 3.0,
+        "max_drawdown_pct_close_basis": -2.4510,
+        "best_day_pct": 3.5176,
+        "worst_day_pct": -1.4851,
+        "best_day_index_points": 3.5,
+        "worst_day_index_points": -1.5
+      },
+      "note": "best_day_pct (3.5176) and best_day_index_points (3.5) are already visibly different at this scale — a record that publishes 3.5 under the key best_day_pct is publishing the wrong definition under the right name."
+    },
+    {
+      "name": "high-vs-close-drawdown-diverge",
+      "index_base": 100,
+      "candles": [
+        { "date": "d0", "open": 100.0, "high": 100.0, "low": 100.0, "close": 100.0 },
+        { "date": "d1", "open": 100.0, "high": 106.0, "low": 99.0, "close": 105.0 },
+        { "date": "d2", "open": 105.0, "high": 105.0, "low": 100.0, "close": 101.0 }
+      ],
+      "expected": {
+        "max_drawdown_pct_close_basis": -3.8095,
+        "max_drawdown_pct_high_basis": -4.7170
+      },
+      "note": "close-basis drawdown uses the running peak of CLOSES (106 high on d1 is irrelevant, peak close after d1 is 105); high-basis uses the running peak of HIGHS (106). These are genuinely different numbers, not a rounding difference, and a record MUST declare basis.drawdown to say which one it means."
+    }
+  ]
+}

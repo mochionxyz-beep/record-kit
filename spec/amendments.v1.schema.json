@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://record-kit.dev/spec/amendments.v1.schema.json",
+  "title": "amendments.v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["spec", "record", "amendments"],
+  "properties": {
+    "spec": { "const": "amendments.v1" },
+    "record": { "type": "string", "minLength": 1 },
+    "note": { "type": "string", "maxLength": 1000 },
+    "amendments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["date", "commit", "type", "affects", "summary", "reason"],
+        "properties": {
+          "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+          "commit": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+          "type": { "enum": ["backfill", "trim", "rebase", "rescale", "correction", "schema"] },
+          "affects": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "to"],
+            "properties": {
+              "from": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+              "to": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
+            }
+          },
+          "summary": { "type": "string", "maxLength": 300 },
+          "reason": { "type": "string", "maxLength": 1000 },
+          "link": { "type": "string", "maxLength": 500 }
+        }
+      }
+    }
+  }
+}

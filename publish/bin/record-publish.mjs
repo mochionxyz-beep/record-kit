@@ -34,7 +34,7 @@ async function main(argv) {
       'basis-drawdown': { type: 'string' },
       'basis-day-return': { type: 'string' },
       push: { type: 'boolean', default: false },
-      identity: { type: 'string', default: 'mochion <dev@mochion.xyz>' },
+      identity: { type: 'string' }, // no default — see the --push branch: silently defaulting to SOMEONE ELSE's identity is exactly the kind of bug this project exists to prevent
       message: { type: 'string', default: 'data: daily record update' },
     },
   });
@@ -74,7 +74,17 @@ async function main(argv) {
   console.error(`record-publish: wrote ${values.out} — ${record.days_live ?? 0} day(s), as_of ${record.as_of ?? 'n/a'}`);
 
   if (values.push) {
-    const [name, email] = /^(.*)\s+<(.+)>$/.exec(values.identity)?.slice(1) || ['mochion', 'dev@mochion.xyz'];
+    if (!values.identity) {
+      console.error('record-publish: --push requires --identity "Name <email>" — there is no default. ' +
+        'A generic tool must never silently attribute your commits to someone else\'s name.');
+      return 2;
+    }
+    const m = /^(.*)\s+<(.+)>$/.exec(values.identity);
+    if (!m) {
+      console.error(`record-publish: --identity must look like "Name <email>", got "${values.identity}"`);
+      return 2;
+    }
+    const [, name, email] = m;
     const env = { ...process.env, TZ: 'UTC', GIT_AUTHOR_NAME: name, GIT_AUTHOR_EMAIL: email, GIT_COMMITTER_NAME: name, GIT_COMMITTER_EMAIL: email };
     await run('git', ['add', values.out], { env });
     const diff = await run('git', ['diff', '--cached', '--quiet'], { env }).then(() => false).catch(() => true);

@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { FLAT_EPS } from '../src/rules.js';
 
 const componentSrc = readFileSync(fileURLToPath(new URL('../component/verified-tape.js', import.meta.url)), 'utf8');
+const themingDocs = readFileSync(fileURLToPath(new URL('../docs/theming.md', import.meta.url)), 'utf8');
 const specDir = fileURLToPath(new URL('../spec/vectors/', import.meta.url));
 const outcomeVectors = JSON.parse(readFileSync(specDir + 'outcome.json', 'utf8'));
 
@@ -57,4 +58,16 @@ test('the frozen status string always ends "self-reported" and the word "verifie
   const stringLiterals = componentSrc.match(/`[^`]*`|"[^"]*"|'[^']*'/g) || [];
   const offenders = stringLiterals.filter((s) => /\bverified\b/i.test(s) && !/verified-tape|verify-src|verify\.json|record-verify/.test(s));
   assert.deepEqual(offenders, [], `found the banned word "verified" in a user-facing string: ${JSON.stringify(offenders)}`);
+});
+
+test('every ::part() name documented in theming.md actually exists as part="..." in the component', () => {
+  // docs/theming.md previously documented ::part(rt-band) etc. before any part=
+  // attribute existed anywhere in the component — an undetected doc/code split
+  // of exactly the kind this whole project argues against. This is the guard.
+  const documentedParts = [...themingDocs.matchAll(/::part\((rt-[\w-]+)\)/g)].map((m) => m[1]);
+  assert.ok(documentedParts.length > 0, 'theming.md should document at least one ::part() name');
+  const implementedParts = new Set([...componentSrc.matchAll(/part="(rt-[\w-]+)"/g)].map((m) => m[1]));
+  for (const p of documentedParts) {
+    assert.ok(implementedParts.has(p), `theming.md documents ::part(${p}) but no part="${p}" exists in verified-tape.js`);
+  }
 });

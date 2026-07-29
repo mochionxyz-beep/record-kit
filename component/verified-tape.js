@@ -254,7 +254,7 @@ export class VerifiedTape extends HTMLElement {
     // almost never where record-kit's docs actually live. Adopters should override
     // the `limits` slot with a real link once they know where their copy of
     // CLAIMS.md is served from.
-    return `<div class="rt-integrity"><b>${esc(statusText)}</b>${witnessedPart}${reproduce}<br><slot name="limits">see CLAIMS.md in record-kit for what this does and doesn't prove</slot></div>`;
+    return `<div class="rt-integrity" part="rt-integrity"><b>${esc(statusText)}</b>${witnessedPart}${reproduce}<br><slot name="limits">see CLAIMS.md in record-kit for what this does and doesn't prove</slot></div>`;
   }
 
   _chartSVG(curve, prevClose) {
@@ -314,7 +314,7 @@ export class VerifiedTape extends HTMLElement {
       ticks += `<rect class="rt-tick ${cls}" data-i="${i}" x="${(X(i, n) - tw / 2).toFixed(1)}" y="${ty}" width="${tw.toFixed(1)}" height="7"/>`;
     });
 
-    return `<svg class="rt-chart" viewBox="0 0 ${CH.W} ${CH.H}" role="img" aria-label="Account equity — percent change over the selected window, starting at 0%">` +
+    return `<svg class="rt-chart" part="rt-chart" viewBox="0 0 ${CH.W} ${CH.H}" role="img" aria-label="Account equity — percent change over the selected window, starting at 0%">` +
       grid + body + ticks + `<line class="rt-cursor" y1="${CH.PT}" y2="${CH.H - CH.PB}" style="display:none"/></svg>`;
   }
 
@@ -405,14 +405,14 @@ export class VerifiedTape extends HTMLElement {
         return `<button type="button" class="rt-wbtn${this._win === w ? ' is-on' : ''}" data-w="${w}">${esc(label)}</button>`;
       }).join('');
 
-      this._host().innerHTML = `<div class="rt-live">
-          <div class="rt-band">
+      this._host().innerHTML = `<div class="rt-live" part="rt-live">
+          <div class="rt-band" part="rt-band">
             <span class="rt-band__live"><i class="rt-dot" aria-hidden="true"></i>LIVE · DAY ${esc(day)}</span>
             <span class="rt-band__win" role="group" aria-label="chart window">${wbtn}</span>
             ${this.hasAttribute('countdown') ? `<span class="rt-band__next">next print in <span class="rt-cd">—</span></span>` : ''}
           </div>
           ${chart}
-          <div class="rt-hero">
+          <div class="rt-hero" part="rt-hero">
             ${this._stat(pct(ws.ret), 'return · ' + this._winLabel(d.since), true)}
             ${this._stat(pct(ws.maxDrawdownPct), 'max drawdown · ' + this._winLabel(d.since), true)}
           </div>

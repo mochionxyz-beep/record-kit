@@ -4,27 +4,52 @@
 // (those are self-asserted — see THREAT-MODEL.md). Two counters this
 // produces are NEVER summed by the reporter: days_published (from the
 // record's own dates) and revisions_corroborated (independently witnessed).
-import { sha1Base32 } from '../evidence/wayback.mjs';
+//
+// Matching is done on ACTUAL FETCHED, DECOMPRESSED snapshot bodies (see
+// evidence/wayback.mjs fetchSnapshotBody) rather than the CDX API's own
+// `digest` field — that field is a hash of whatever bytes the archive's
+// crawler happened to store, which for a JSON endpoint behind a CDN is
+// routinely gzip-compressed and therefore not directly comparable to a hash
+// of our own (uncompressed) git blob. Trusting it produces false
+// "unmatched" findings for perfectly ordinary, unaltered content — a
+// mistake this toolkit made in its own early testing against its own
+// reference record before this was caught.
+import { sha1Base32, fetchSnapshotBody } from '../evidence/wayback.mjs';
 
 const BACKDATE_SKEW_MS = 60 * 60 * 1000; // 1 hour — generous for normal CI latency
 
 /**
  * @param {Array<{sha, date, raw, committerDate}>} history revisions with their exact committed bytes
  * @param {Array<{timestamp, digest}>} cdxSnapshots wayback CDX rows for the record's URL
+ * @param {string} url the record's own URL, needed to actually fetch each snapshot's body
+ * @param {{fetchImpl?: typeof fetch}} opts
  */
-export function checkWitness(history, cdxSnapshots) {
+export async function checkWitness(history, cdxSnapshots, url, opts = {}) {
   const findings = [];
   const digestOf = new Map(history.map((h) => [sha1Base32(h.raw), h]));
+  const corroboratedShas = new Set();
 
-  let corroborated = 0;
   for (const snap of cdxSnapshots) {
-    const match = digestOf.get(snap.digest);
+    let body;
+    try {
+      body = await fetchSnapshotBody(url, snap.timestamp, opts);
+    } catch (e) {
+      findings.push({
+        id: `C6-fetcherror-${snap.timestamp}`,
+        check: 'C6',
+        severity: 'unknown',
+        message: `WITNESS-FETCH-FAILED: could not retrieve the archived snapshot from ${fmtWaybackTs(snap.timestamp)} (${e.message}). Not counted either way.`,
+        evidence: [{ source: 'wayback', strength: 'third-party-archived' }],
+      });
+      continue;
+    }
+    const match = digestOf.get(sha1Base32(body));
     if (!match) {
       findings.push({
         id: `C6-unmatched-${snap.timestamp}`,
         check: 'C6',
         severity: 'warn',
-        message: `WITNESS-UNMATCHED: an archive snapshot from ${fmtWaybackTs(snap.timestamp)} does not match the content of any known committed revision. Either the served file briefly differed from the committed blob (see SPEC.md §6), or this auditor's history is incomplete.`,
+        message: `WITNESS-UNMATCHED: the archived body from ${fmtWaybackTs(snap.timestamp)} does not match the content of any known committed revision. Either the served file briefly differed from the committed blob (see SPEC.md §6), or this auditor's history is incomplete.`,
         evidence: [{ source: 'wayback', strength: 'third-party-archived' }],
       });
       continue;
@@ -40,13 +65,11 @@ export function checkWitness(history, cdxSnapshots) {
         evidence: [{ source: 'wayback', strength: 'third-party-archived' }],
       });
     } else {
-      corroborated++;
+      corroboratedShas.add(match.sha);
     }
   }
 
-  return { findings, revisionsCorroborated: new Set([...digestOf.values()].filter((h) =>
-    cdxSnapshots.some((s) => s.digest === sha1Base32(h.raw) && parseWaybackTs(s.timestamp) >= new Date(h.committerDate))
-  ).map((h) => h.sha)).size };
+  return { findings, revisionsCorroborated: corroboratedShas.size };
 }
 
 /**

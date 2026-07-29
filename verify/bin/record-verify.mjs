@@ -32,29 +32,63 @@ import { formatBadge } from '../report/badge.mjs';
 
 const pkg = JSON.parse(readFileSync(fileURLToPath(new URL('../../package.json', import.meta.url)), 'utf8'));
 
+const USAGE = `record-verify <repo|path> [options]
+
+Audits a public record repo, adversarially. Read CLAIMS.md before trusting
+the output — a clean report shows the record hasn't been altered since
+publication. It does NOT show the numbers are real.
+
+Options:
+  --record <path>          record file inside the repo   [default: data/public.json]
+  --amendments <path>      [default: alongside the record]
+  --url <url>              the record's public URL (enables archive corroboration)
+  --since <date>           only classify transitions on/after this date
+  --cadence <daily|weekdays|weekly>                       [default: daily]
+  --max-age <hours>        staleness threshold            [default: 30]
+  --offline                skip network-dependent checks
+  --require-evidence       exit INCONCLUSIVE if evidence-gathering failed
+  --witness-cache <dir>    [default: ~/.record-verify/witness]
+  --github-token <token>   or $GITHUB_TOKEN
+  --format human|json|verify-json|badge                   [default: human]
+  --out <path>             write the report to a file instead of stdout
+  --strict                 promote warnings to the FAIL verdict
+  --help, -h               show this message
+
+See docs/verify.md for a full walkthrough.`;
+
 async function main(argv) {
-  const { values, positionals } = parseArgs({
-    args: argv,
-    allowPositionals: true,
-    options: {
-      record: { type: 'string' },
-      amendments: { type: 'string' },
-      url: { type: 'string' },
-      since: { type: 'string' },
-      cadence: { type: 'string', default: 'daily' },
-      'max-age': { type: 'string', default: '30' },
-      offline: { type: 'boolean', default: false },
-      'require-evidence': { type: 'boolean', default: false },
-      'witness-cache': { type: 'string' },
-      'github-token': { type: 'string' },
-      format: { type: 'string', default: 'human' },
-      out: { type: 'string' },
-      strict: { type: 'boolean', default: false },
-    },
-  });
+  if (argv.includes('--help') || argv.includes('-h')) {
+    console.log(USAGE);
+    return 0;
+  }
+  let values, positionals;
+  try {
+    ({ values, positionals } = parseArgs({
+      args: argv,
+      allowPositionals: true,
+      options: {
+        record: { type: 'string' },
+        amendments: { type: 'string' },
+        url: { type: 'string' },
+        since: { type: 'string' },
+        cadence: { type: 'string', default: 'daily' },
+        'max-age': { type: 'string', default: '30' },
+        offline: { type: 'boolean', default: false },
+        'require-evidence': { type: 'boolean', default: false },
+        'witness-cache': { type: 'string' },
+        'github-token': { type: 'string' },
+        format: { type: 'string', default: 'human' },
+        out: { type: 'string' },
+        strict: { type: 'boolean', default: false },
+      },
+    }));
+  } catch (e) {
+    console.error(`record-verify: ${e.message}\n\n${USAGE}`);
+    return 2;
+  }
 
   if (!positionals.length) {
-    console.error('usage: record-verify <repo|path> [options] — see README.md');
+    console.error(USAGE);
     return 2;
   }
   const target = positionals[0];

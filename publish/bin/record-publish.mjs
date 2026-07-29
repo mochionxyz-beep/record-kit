@@ -18,29 +18,64 @@ import { validateRecord } from '../../src/schema.js';
 
 const run = promisify(execFile);
 
+const USAGE = `record-publish <input.csv|input.json> [options]
+
+Turns a plain (timestamp, equity, flow) file into a spec-conformant
+record.v1. Never connects to an exchange — see docs/adopt.md.
+
+Options:
+  --out <path>              [default: data/public.json]
+  --adapter csv|json         inferred from the input file's extension if omitted
+  --since <date>            drop candles before this date
+  --lag-days <n>             [default: 0] drop the most recent n day(s)
+  --basis-pnl <text>        describes the P&L basis (see SPEC.md §8 before
+                             naming anything more specific than realized/
+                             unrealized/fees)
+  --basis-scope <text>
+  --basis-returns <text>
+  --basis-note <text>
+  --basis-drawdown close|high
+  --basis-day-return percent|index_points
+  --push                    commit + push --out (requires --identity)
+  --identity "Name <email>" required with --push — no default, on purpose
+  --message <text>          commit message              [default: "data: daily record update"]
+  --help, -h                show this message
+
+See docs/adopt.md for a full walkthrough.`;
+
 async function main(argv) {
-  const { values, positionals } = parseArgs({
-    args: argv,
-    allowPositionals: true,
-    options: {
-      out: { type: 'string', default: 'data/public.json' },
-      adapter: { type: 'string' }, // csv|json, else inferred from extension
-      since: { type: 'string' },
-      'lag-days': { type: 'string', default: '0' },
-      'basis-pnl': { type: 'string' },
-      'basis-scope': { type: 'string' },
-      'basis-returns': { type: 'string' },
-      'basis-note': { type: 'string' },
-      'basis-drawdown': { type: 'string' },
-      'basis-day-return': { type: 'string' },
-      push: { type: 'boolean', default: false },
-      identity: { type: 'string' }, // no default — see the --push branch: silently defaulting to SOMEONE ELSE's identity is exactly the kind of bug this project exists to prevent
-      message: { type: 'string', default: 'data: daily record update' },
-    },
-  });
+  if (argv.includes('--help') || argv.includes('-h')) {
+    console.log(USAGE);
+    return 0;
+  }
+  let values, positionals;
+  try {
+    ({ values, positionals } = parseArgs({
+      args: argv,
+      allowPositionals: true,
+      options: {
+        out: { type: 'string', default: 'data/public.json' },
+        adapter: { type: 'string' }, // csv|json, else inferred from extension
+        since: { type: 'string' },
+        'lag-days': { type: 'string', default: '0' },
+        'basis-pnl': { type: 'string' },
+        'basis-scope': { type: 'string' },
+        'basis-returns': { type: 'string' },
+        'basis-note': { type: 'string' },
+        'basis-drawdown': { type: 'string' },
+        'basis-day-return': { type: 'string' },
+        push: { type: 'boolean', default: false },
+        identity: { type: 'string' }, // no default — see the --push branch: silently defaulting to SOMEONE ELSE's identity is exactly the kind of bug this project exists to prevent
+        message: { type: 'string', default: 'data: daily record update' },
+      },
+    }));
+  } catch (e) {
+    console.error(`record-publish: ${e.message}\n\n${USAGE}`);
+    return 2;
+  }
 
   if (!positionals.length) {
-    console.error('usage: record-publish <input.csv|input.json> --out <path> [options]');
+    console.error(USAGE);
     return 2;
   }
 

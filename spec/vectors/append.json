@@ -24,8 +24,8 @@
       "name": "return-edit-unforgivable",
       "A": { "2026-01-01": 100.0, "2026-01-02": 102.0, "2026-01-03": 101.0 },
       "B": { "2026-01-01": 100.0, "2026-01-02": 105.0, "2026-01-03": 101.0 },
-      "expected": { "classification": "RETURN-EDIT", "changed_dates": ["2026-01-02", "2026-01-03"], "severity": "error_always_even_if_declared" },
-      "note": "day 2's close moved from 102 to 105 without a constant shift or ratio applied to every day — this is a doctored value, not a re-indexing. Its delta AND the following day's delta both changed. This classification is error regardless of whether an amendments.json entry exists for it."
+      "expected": { "classification": "RETURN-EDIT", "changed_dates": ["2026-01-02"], "severity": "error_always_even_if_declared" },
+      "note": "day 2's close moved from 102 to 105 without a constant shift or ratio applied to every day — this is a doctored value, not a re-indexing. changed_dates lists the day whose RAW PUBLISHED VALUE changed (2026-01-02 only — 2026-01-03's own close, 101, is untouched). Day 3's COMPUTED return relative to day 2 shifts as a side effect, but that is a derived fact the consistency check (C8) surfaces separately, not a second raw edit. This classification is error regardless of whether an amendments.json entry exists for it."
     },
     {
       "name": "rescale-multiplicative",

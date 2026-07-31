@@ -85,11 +85,16 @@ node verify/bin/record-verify.mjs owner/repo --url https://example.com/data/publ
 ```
 Or, if you have `npx` and don't want to clone by hand:
 ```
-npx --yes github:mochionxyz-beep/record-kit record-verify owner/repo --url https://example.com/data/public.json
+npx --yes github:mochionxyz-beep/record-kit owner/repo --url https://example.com/data/public.json
 ```
-(This is the exact invocation this project's own CI uses — see
-`.github/workflows/verify.yml` in `mochion-site` for it running against real
-data.)
+(No `record-verify` after the package spec — this package's `name` field
+*is* `record-verify`, and npm resolves the matching bin automatically when
+you don't ask for a different one. Adding the name back in makes npx treat
+it as a second, unrelated package to install, which fails. To reach the
+*other* bin, `record-publish`, instead use
+`npx --yes --package=github:mochionxyz-beep/record-kit record-publish ...`.
+This is the exact invocation `mochion-site`'s own CI uses — see
+`.github/workflows/verify.yml` there for it running against real data.)
 
 ## Rendering it
 

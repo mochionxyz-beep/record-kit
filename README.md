@@ -121,6 +121,7 @@ report this toolkit produces.
 
 `SPEC.md` — the normative schema and protocol. `THREAT-MODEL.md` — the ways
 to lie to this toolkit and what it does about each one (mostly, nothing).
+`ROADMAP.md` — what's coming (little), what isn't (attestation), and why.
 `docs/adopt.md` — the full walkthrough. `docs/verify.md` — every
 `record-verify` flag. `docs/theming.md` — the component's CSS API.
 `docs/migrating.md` — retrofitting this onto a project with existing history.

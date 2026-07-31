@@ -47,6 +47,22 @@ at it.
   it and you lose this machine's own history of prior observations — don't,
   unless you mean to. See CLAIMS.md — this cache is what makes a rewrite
   detectable even after GitHub's own push-event log has aged out.
+- `--denylist <path>` — a newline-separated file of terms C7 should treat as
+  leaks: venue names, strategy codenames, your own name. Blank lines and
+  `#` comments are ignored. The closed schema already makes structured
+  leaks impossible, but `basis.pnl` / `basis.scope` / `basis.note` are free
+  text, and prose can carry a tell no schema catches — that's the gap this
+  covers.
+  **Keep the file outside the repo.** A committed list of the terms you're
+  hiding is a perfect index of exactly what you're hiding (see
+  `THREAT-MODEL.md`). It's a path rather than a CLI argument so the terms
+  never reach your shell history or a CI log either.
+  A missing file is a hard error (exit 2), not a silent skip — a typo'd path
+  must never read as a clean pass.
+- `--identity <emails>` — comma-separated author emails the record is
+  expected to be published by; anything else is flagged by C10. A record
+  legitimately published by more than one identity (say a human and a bot)
+  should list both. Omit the flag to accept any author.
 - `--strict` — promote warnings to the FAIL verdict. Off by default because
   a disclosed rebase or a benign catch-up gap is a `warn`, not a failure —
   turn this on only if your project wants zero tolerance for anything but a

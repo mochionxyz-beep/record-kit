@@ -1,5 +1,7 @@
 # record-kit
 
+[![test](https://github.com/mochionxyz-beep/record-kit/actions/workflows/test.yml/badge.svg)](https://github.com/mochionxyz-beep/record-kit/actions/workflows/test.yml)
+
 Publish a trading track record that cannot be retroactively altered — without
 disclosing positions, sizes, symbols, venue, or identity. Verify anyone else's.
 

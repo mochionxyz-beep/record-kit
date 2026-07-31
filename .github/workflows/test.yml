@@ -1,0 +1,38 @@
+name: test
+
+# Zero runtime dependencies means there is no install step — this runs the
+# suite directly against a bare checkout. If this ever needs `npm install`,
+# something has gone wrong with the project's core constraint.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20', '22']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Assert the zero-dependency constraint still holds
+        run: |
+          # A dependency creeping in would invalidate "vendor one file, no build
+          # step" — the claim the whole distribution story rests on.
+          deps=$(node -p "JSON.stringify(require('./package.json').dependencies || {})")
+          echo "dependencies: $deps"
+          [ "$deps" = "{}" ] || { echo "::error::record-kit must have zero runtime dependencies, found: $deps"; exit 1; }
+
+      - name: Run the test suite
+        run: node --test

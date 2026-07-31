@@ -49,6 +49,13 @@ Options:
   --require-evidence       exit INCONCLUSIVE if evidence-gathering failed
   --witness-cache <dir>    [default: ~/.record-verify/witness]
   --github-token <token>   or $GITHUB_TOKEN
+  --denylist <path>        newline-separated terms C7 should treat as leaks
+                           (venue names, strategy codenames, your own name).
+                           KEEP THIS FILE OUT OF THE REPO — a committed list
+                           of the terms you're hiding is an index of them.
+  --identity <emails>      comma-separated author emails the record is
+                           expected to be published by; anything else is
+                           flagged. Omit to accept any author.
   --format human|json|verify-json|badge                   [default: human]
   --out <path>             write the report to a file instead of stdout
   --strict                 promote warnings to the FAIL verdict
@@ -77,6 +84,8 @@ async function main(argv) {
         'require-evidence': { type: 'boolean', default: false },
         'witness-cache': { type: 'string' },
         'github-token': { type: 'string' },
+        denylist: { type: 'string' },
+        identity: { type: 'string' },
         format: { type: 'string', default: 'human' },
         out: { type: 'string' },
         strict: { type: 'boolean', default: false },
@@ -98,6 +107,24 @@ async function main(argv) {
   const offline = values.offline;
   const githubToken = values['github-token'] || process.env.GITHUB_TOKEN;
   const cacheDir = values['witness-cache'] || defaultCacheDir();
+
+  // Publisher-specific leak terms for C7. Read from a file rather than argv so
+  // the terms never land in shell history or a CI log — and the file itself
+  // belongs OUTSIDE the repo (THREAT-MODEL.md: a committed denylist is a
+  // perfect index of exactly what you're hiding).
+  let denylist = [];
+  if (values.denylist) {
+    try {
+      denylist = (await readFile(values.denylist, 'utf8'))
+        .split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+    } catch (e) {
+      console.error(`record-verify: could not read --denylist "${values.denylist}": ${e.message}`);
+      return 2;
+    }
+  }
+  const allowedAuthors = values.identity
+    ? values.identity.split(',').map((s) => s.trim()).filter(Boolean)
+    : null;
 
   let workDir = null;
   let repoPath;
@@ -159,13 +186,13 @@ async function main(argv) {
   const incubation = checkIncubation(history);
   findings.push(...incubation.findings); checksRun.push('C6b-incubation');
   // C7
-  if (headRecord) findings.push(...checkSanitizeRecord(headRecord));
+  if (headRecord) findings.push(...checkSanitizeRecord(headRecord, denylist));
   checksRun.push('C7-sanitize');
   // C8
   if (headRecord) findings.push(...checkConsistency(headRecord));
   checksRun.push('C8-consistency');
   // C10
-  const { findings: c10 } = checkIdentity(history, null);
+  const { findings: c10 } = checkIdentity(history, allowedAuthors);
   findings.push(...c10); checksRun.push('C10-identity');
 
   // --- evidence-dependent checks: C5, C6 ---

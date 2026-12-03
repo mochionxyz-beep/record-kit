@@ -39,9 +39,13 @@ at it.
 - `--require-evidence` — refuse a clean-looking verdict if evidence-gathering
   failed (network down, rate-limited). Verdict becomes `INCONCLUSIVE` rather
   than a false `PASS`. Use this in CI; skip it for casual local runs.
-- `--since <date>` — only classify transitions on or after this date. Useful
-  when retrofitting record-kit onto old history you don't want re-litigated
-  every run (see `docs/migrating.md`).
+- `--since <date>` — judge only revisions (C1, schema) and transitions (C2,
+  append) dated on or after this date. Earlier ones are counted in an
+  `OUT-OF-SCOPE` note, never dropped silently, and the cutoff is printed in
+  every report format (`scope.since` in JSON / verify-json, a `scope:` line
+  in the human report, and in `<verified-tape>`'s status line). Useful when
+  retrofitting record-kit onto old history (see `docs/migrating.md`). Other
+  checks (continuity, cadence, witness, identity) are not scoped.
 - `--cadence daily|weekdays|weekly` — sets what "no gap" means for C3/C4.
 - `--witness-cache <dir>` — defaults to `~/.record-verify/witness/`. Delete
   it and you lose this machine's own history of prior observations — don't,

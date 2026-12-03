@@ -11,6 +11,7 @@ export function formatHuman(report) {
   const lines = [];
   lines.push(`record-verify ${report.verifier.version} — ${report.subject.target}`);
   lines.push(`subject: ${report.subject.record}${report.subject.url ? '  ·  ' + report.subject.url : ''}`);
+  if (report.scope?.since) lines.push(`scope:   judged from ${report.scope.since} on (--since); earlier history is counted in notes, not judged`);
   lines.push('');
   lines.push(`VERDICT: ${VERDICT_TEXT[report.verdict] || report.verdict}`);
   lines.push('');

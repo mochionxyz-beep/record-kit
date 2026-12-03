@@ -35,7 +35,10 @@ page by reading a scary red FAIL and reaching for `git rebase`, stop.
 
 1. **Start conforming today, forward-only.** Add `"spec": "record.v1"` to
    your exporter's next publish. Old revisions keep whatever shape they had;
-   new ones are clean. The append check only cares whether *your own past
+   new ones are clean. The schema check (C1) treats the first revision that
+   declares `record.v1` as your adoption point: everything before it is
+   summarized in one `PRE-ADOPTION` note, everything from it on must conform,
+   and the latest revision must always declare `record.v1`. The append check only cares whether *your own past
    values* changed — it does not require your entire history to share one
    schema.
 2. **If you have a genuine gap between old and new conventions** (a
@@ -43,11 +46,12 @@ page by reading a scary red FAIL and reaching for `git rebase`, stop.
    into `amendments.json` (SPEC.md §7) — plainly, once, dated. This is what
    turns "the tool flagged something" into "the tool flagged something we
    already told you about." It does not erase the finding; it explains it.
-3. **Use `--since <date>`** if you want a report that only classifies
-   transitions from your adoption date forward, for your own day-to-day
-   monitoring. Don't use it to hide the fact that older history predates the
-   spec — an external auditor running the tool without that flag will still
-   see the full picture, as they should.
+3. **Use `--since <date>`** if you want a report that only judges
+   revisions and transitions from a chosen date forward. The cutoff is not
+   hidden: it is printed in every report and in `<verified-tape>`'s status
+   line ("never rewritten since <date>"). Don't use it to hide the fact that
+   older history predates the spec — an external auditor running the tool
+   without that flag will still see the full picture, as they should.
 4. **Expect a permanently non-zero historical footnote.** A project that
    adopted record-kit after months of unstructured history will show that
    forever — the pre-adoption stretch stays visibly rougher than the

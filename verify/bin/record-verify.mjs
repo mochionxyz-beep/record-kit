@@ -42,7 +42,9 @@ Options:
   --record <path>          record file inside the repo   [default: data/public.json]
   --amendments <path>      [default: alongside the record]
   --url <url>              the record's public URL (enables archive corroboration)
-  --since <date>           only classify transitions on/after this date
+  --since <date>           judge only revisions (C1) and transitions (C2) dated
+                           on/after this date; earlier ones are counted in a
+                           note, and the cutoff is printed in every report
   --cadence <daily|weekdays|weekly>                       [default: daily]
   --max-age <hours>        staleness threshold            [default: 30]
   --offline                skip network-dependent checks
@@ -101,6 +103,10 @@ async function main(argv) {
     return 2;
   }
   const target = positionals[0];
+  if (values.since !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(values.since)) {
+    console.error(`record-verify: --since must be a date (YYYY-MM-DD), got "${values.since}"`);
+    return 2;
+  }
   const recordPath = values.record || 'data/public.json';
   const cadence = values.cadence;
   const maxAgeHours = Number(values['max-age']);
@@ -171,12 +177,12 @@ async function main(argv) {
   const checksSkipped = [];
 
   // C1
-  findings.push(...checkSchema(history)); checksRun.push('C1-schema');
+  findings.push(...checkSchema(history, { since: values.since })); checksRun.push('C1-schema');
   // C9 (before C2, so C2 can cross-reference declared amendments)
   const { declaredTransitions, findings: c9 } = checkAmendments(ledger, history);
   findings.push(...c9); checksRun.push('C9-amendments');
   // C2
-  findings.push(...checkAppend(history, { declaredTransitions })); checksRun.push('C2-append');
+  findings.push(...checkAppend(history, { declaredTransitions, since: values.since })); checksRun.push('C2-append');
   // C3
   if (headRecord) findings.push(...checkContinuity(headRecord, cadence));
   checksRun.push('C3-continuity');
@@ -286,6 +292,9 @@ async function main(argv) {
     verifier: { name: 'record-verify', version: pkg.version },
     subject: { target, record: recordPath, url: values.url || undefined, head: currentHead },
     generated_at: new Date().toISOString(),
+    // --since is a disclosed scope, never a silent one: it travels with every
+    // report format so a reader always sees what was left unjudged.
+    scope: { since: values.since || null },
     verdict,
     claims,
     stats: {

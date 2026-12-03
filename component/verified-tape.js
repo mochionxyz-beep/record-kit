@@ -49,7 +49,11 @@ function windowStats(curve, prevClose, drawdownBasis) {
 
 // --- the frozen status template. See CLAIMS.md. Do not parameterize this away. ---
 const STATUS_TEMPLATE = (days, verb) => `${days} days ${verb} · self-reported`;
-const STATUS_AUDITED = (days) => `${days} days unbroken · never rewritten · self-reported`;
+// A scoped report (record-verify --since) says so in the line itself — the
+// cutoff is part of the claim, not a footnote.
+const STATUS_AUDITED = (days, since) => since
+  ? `${days} days unbroken · never rewritten since ${since} · self-reported`
+  : `${days} days unbroken · never rewritten · self-reported`;
 
 const CH = { W: 820, H: 316, PL: 46, PR: 16, PT: 18, PB: 48 };
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -237,7 +241,7 @@ export class VerifiedTape extends HTMLElement {
 
     let statusText, reproduce = '';
     if (fresh && allPass) {
-      statusText = STATUS_AUDITED(days);
+      statusText = STATUS_AUDITED(days, v.scope && v.scope.since);
       reproduce = v.subject?.target ? ` <a href="#" class="rt-reproduce" data-cmd="npx record-verify ${esc(v.subject.target)}">reproduce this →</a>` : '';
     } else {
       statusText = STATUS_TEMPLATE(days, 'published');

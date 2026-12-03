@@ -119,9 +119,11 @@ export function checkAppend(history, ctx = {}) {
   const declared = ctx.declaredTransitions || new Set();
   const withCurves = history.filter((h) => h.record && Array.isArray(h.record.equity_curve));
 
+  let skipped = 0;
   for (let i = 1; i < withCurves.length; i++) {
     const prev = withCurves[i - 1];
     const cur = withCurves[i];
+    if (ctx.since && cur.date < ctx.since) { skipped++; continue; }
     const t = classifyTransition(prev.record.equity_curve, cur.record.equity_curve);
     const isDeclared = declared.has(cur.sha);
 
@@ -162,6 +164,7 @@ export function checkAppend(history, ctx = {}) {
     }
   }
 
+  if (skipped) findings.push(mkFinding('C2', 'note', `OUT-OF-SCOPE: ${skipped} transition(s) before --since ${ctx.since} not classified.`));
   return findings;
 }
 

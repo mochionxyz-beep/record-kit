@@ -28,6 +28,14 @@
       }
     },
     "generated_at": { "type": "string", "format": "date-time" },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What this run judged. since = the --since cutoff (YYYY-MM-DD), or null for full history. Always shown, never silent.",
+      "properties": {
+        "since": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+      }
+    },
     "verdict": {
       "enum": [
         "PASS",

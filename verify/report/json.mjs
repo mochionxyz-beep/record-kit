@@ -9,6 +9,7 @@ export function formatVerifyJson(report) {
     report_version: report.report_version,
     verifier: report.verifier,
     generated_at: report.generated_at,
+    ...(report.scope?.since ? { scope: { since: report.scope.since } } : {}),
     verdict: report.verdict,
     claims: report.claims,
     stats: {
